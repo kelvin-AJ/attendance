@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance System | Ikeja Stake</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+    <!-- LDS Styles: Classic Serif and clean Sans-Serif -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&family=Source+Sans+Pro:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --lds-blue: #005dab;
+            --lds-blue-dark: #004a89;
+            --lds-gray-light: #f7f7f7;
+            --lds-gray-border: #e0e0e0;
+            --lds-text-main: #333333;
+            --lds-text-muted: #666666;
+            --white: #ffffff;
+            --accent-gold: #c5a059;
+            --success: #2e7d32;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background-color: var(--lds-gray-light);
+            color: var(--lds-text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* Top Bar Style */
+        .top-nav {
+            background-color: var(--white);
+            border-bottom: 2px solid var(--lds-blue);
+            padding: 1rem 0;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .top-nav h1 {
+            font-family: 'EB Garamond', serif;
+            font-size: 1.75rem;
+            margin: 0;
+            color: var(--lds-text-main);
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 3rem auto;
+            padding: 0 1rem;
+        }
+
+        .status-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+            font-family: 'EB Garamond', serif;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--success);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 2.5fr;
+            gap: 2.5rem;
+        }
+
+        .card {
+            background-color: var(--white);
+            border: 1px solid var(--lds-gray-border);
+            border-radius: 4px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .card h2 {
+            font-family: 'EB Garamond', serif;
+            font-size: 1.35rem;
+            margin-top: 0;
+            color: var(--lds-blue);
+            border-bottom: 1px solid var(--lds-gray-border);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        #current-msg {
+            font-size: 1.25rem;
+            color: var(--lds-text-main);
+            font-weight: 400;
+            margin: 1rem 0;
+            font-style: italic;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 1.5rem;
+            background-color: var(--lds-gray-light);
+            border-radius: 4px;
+            margin-top: 1.5rem;
+        }
+
+        .stat-val {
+            font-family: 'EB Garamond', serif;
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: var(--lds-blue);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--lds-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .log-list {
+            margin: 0;
+            padding: 0;
+        }
+
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--lds-gray-border);
+            transition: background-color 0.2s;
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .finger-id {
+            background-color: var(--lds-gray-light);
+            color: var(--lds-blue);
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            border: 1px solid var(--lds-gray-border);
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--lds-text-main);
+        }
+
+        .scanner-ip {
+            font-size: 0.75rem;
+            color: var(--lds-blue);
+            background: #eef2f7;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .timestamp {
+            color: var(--lds-text-muted);
+            font-size: 0.85rem;
+        }
+
+        .match-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .match-high {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .match-med {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .match-new {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .batch-history-box {
+            margin-top: 1.5rem;
+            border-top: 1px solid var(--lds-gray-border);
+            padding-top: 1rem;
+        }
+
+        .batch-history-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--lds-text-muted);
+            padding: 0.25rem 0;
+        }
+
+        .grand-total-box {
+            background-color: var(--accent-gold);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 4px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .grand-total-box .stat-val {
+            color: white;
+            font-size: 3rem;
+            line-height: 1;
+        }
+
+        .template-view {
+            font-family: monospace;
+            font-size: 0.7rem;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #999;
+            cursor: pointer;
+            border: 1px dashed #ccc;
+            padding: 2px 4px;
+            margin-top: 4px;
+        }
+
+        .template-view:hover {
+            max-width: none;
+            white-space: normal;
+            background: #fff;
+            border-color: var(--lds-blue);
+            z-index: 100;
+            position: relative;
+        }
+
+        .btn-wipe {
+            margin-top: 2rem;
+            width: 100%;
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 4px;
+            font-family: 'Source Sans Pro', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+        }
+
+        .btn-wipe:hover {
+            background-color: #b71c1c;
+        }
+
+        footer {
+            margin-top: 5rem;
+            text-align: center;
+            padding-bottom: 3rem;
+            color: var(--lds-text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--lds-gray-border);
+            padding-top: 2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 850px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="top-nav">
+        <h1>ATTENDANCE SYSTEM</h1>
+    </nav>
+
+    <div class="container">
+        <div class="status-container">
+            <div class="status-dot" id="status-dot"></div>
+            <span id="arduino-status" style="font-size: 1.1rem; color: var(--lds-text-muted);">Initializing...</span>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <div class="grand-total-box">
+                    <span class="stat-val" id="grand-total-members">0</span>
+                    <span class="stat-label">Total Registered Members</span>
+                </div>
+
+                <h2>TRACKER STATUS</h2>
+                <div id="current-msg">Ready to scan...</div>
+
+                <div class="stat-box" style="background: var(--lds-blue); color: white;">
+                    <span class="stat-val" id="active-batch-members" style="color: white;">0</span>
+                    <span class="stat-label" style="color: rgba(255,255,255,0.8);">Batch <span
+                            id="current-batch-num">1</span> Members</span>
+                </div>
+
+                <div class="batch-history-box" id="batch-history-container" style="display: none;">
+                    <h3 style="font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--lds-blue);">COMPLETED BATCHES</h3>
+                    <div id="batch-history-list"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>RECENT ACTIVITY</h2>
+                <div class="log-list" id="log-list">
+                    <div style="text-align: center; color: var(--lds-text-muted); padding: 2rem;">
+                        Awaiting data synchronization...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <button class="btn-wipe" onclick="triggerWipe()">Clear All Enrolled Data</button>
+        <p style="margin-top: 2rem;"> Ikeja Stake Attendance Tracking Module.</p>
+    </footer>
+
+    <script>
+        async function updateDashboard() {
+            try {
+                const response = await fetch('/get_status');
+                const data = await response.json();
+
+                // Update Status
+                const statusText = document.getElementById('arduino-status');
+                const statusDot = document.getElementById('status-dot');
+
+                statusText.innerText = 'System Synchronized';
+                statusDot.style.backgroundColor = 'var(--success)';
+
+                document.getElementById('current-msg').innerText = data.status;
+                document.getElementById('grand-total-members').innerText = data.grand_total_members;
+                document.getElementById('active-batch-members').innerText = data.current_members;
+                document.getElementById('current-batch-num').innerText = data.batch;
+
+                // Update Batch History
+                const historyContainer = document.getElementById('batch-history-container');
+                const historyList = document.getElementById('batch-history-list');
+                if (data.batch_history.length > 0) {
+                    historyContainer.style.display = 'block';
+                    historyList.innerHTML = '';
+                    data.batch_history.forEach(bh => {
+                        const item = document.createElement('div');
+                        item.className = 'batch-history-item';
+                        item.innerHTML = `<span>Batch ${bh.batch_id}</span> <span>${bh.count} Members</span>`;
+                        historyList.appendChild(item);
+                    });
+                } else {
+                    historyContainer.style.display = 'none';
+                }
+
+                // Update Logs
+                const logList = document.getElementById('log-list');
+
+                if (data.records.length > 0) {
+                    logList.innerHTML = '';
+                    data.records.forEach(record => {
+                        const div = document.createElement('div');
+                        div.className = 'log-item';
+
+                        // Handle Score
+                        let scoreDisp = '';
+                        if (record.match_score > 0) {
+                            const percent = Math.round(record.match_score * 100);
+                            const cls = percent > 90 ? 'match-high' : 'match-med';
+                            scoreDisp = `<span class="match-badge ${cls}">${percent}% Match</span>`;
+                        } else {
+                            scoreDisp = `<span class="match-badge match-new">New Registration</span>`;
+                        }
+
+                        div.innerHTML = `
+                            <div style="flex: 1;">
+                                <div class="user-info">
+                                    <span class="finger-id">ID: ${record.finger_id}</span>
+                                    <span class="user-name">${record.name}</span>
+                                    ${scoreDisp}
+                                </div>
+                                <div class="template-view" title="Click to expand full template data">
+                                    ${record.detected_template || 'No template data'}
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div class="scanner-ip">${record.scanner_ip || 'Local'}</div>
+                                <span class="timestamp">${record.timestamp}</span>
+                            </div>
+                        `;
+                        logList.appendChild(div);
+                    });
+                } else {
+                    logList.innerHTML = '<div style="text-align: center; color: var(--lds-text-muted); padding: 2rem;">Awaiting data synchronization...</div>';
+                }
+            } catch (error) {
+                document.getElementById('arduino-status').innerText = 'System Connection Offline';
+                document.getElementById('status-dot').style.backgroundColor = '#d32f2f';
+                console.error('Failed to fetch status:', error);
+            }
+        }
+
+        async function triggerWipe() {
+            if (confirm("Are you sure? This will PERMANENTLY delete all fingerprint templates from the physical sensor and start Batch 1 from scratch.")) {
+                try {
+                    const resp = await fetch('/trigger_wipe', { method: 'POST' });
+                    if (resp.ok) {
+                        alert("Wipe command sent. The next time the scanner communicates, it will be cleared.");
+                    }
+                } catch (e) {
+                    alert("Failed to send command.");
+                }
+            }
+        }
+
+        // Poll every 1 second
+        setInterval(updateDashboard, 1000);
+        updateDashboard();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database
+attendance.db
+
+# Reports
+attendance_batch_*.csv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
